@@ -20,6 +20,15 @@ export default function Login() {
       login(res.data.token, res.data.user);
       navigate("/");
     } catch (err) {
+      if (err.response?.data?.code === "EMAIL_NOT_VERIFIED") {
+        try {
+          await client.post("/auth/resend-code", { email });
+        } catch {
+          // اگه ارسال نشد، کاربر تو صفحه‌ی بعد می‌تونه دوباره بخواد
+        }
+        navigate("/verify", { state: { email } });
+        return;
+      }
       setError(
         err.response?.status === 401
           ? "ایمیل یا رمز عبور اشتباه است."

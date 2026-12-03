@@ -624,3 +624,35 @@ p {
     display: none;
   }
 }
+.verify-icon {
+  font-size: 2.6rem;
+  margin-bottom: 8px;
+}
+
+.auth-card input.code-input {
+  text-align: center;
+  font-size: 1.8rem;
+  letter-spacing: 12px;
+  font-weight: 700;
+  padding: 14px;
+}
+
+.alert-ok {
+  padding: 11px 16px;
+  margin: 8px 0;
+  background: var(--success-soft);
+  color: var(--success);
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}

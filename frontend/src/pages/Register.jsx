@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import client from "../api/client";
-import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -9,7 +8,6 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
@@ -17,16 +15,21 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      await client.post("/auth/register", { name, email, password });
-      // بعد از ثبت‌نام، خودکار وارد می‌شیم
-      const res = await client.post("/auth/login", { email, password });
-      login(res.data.token, res.data.user);
-      navigate("/");
+      const res = await client.post("/auth/register", {
+        name,
+        email,
+        password,
+      });
+      navigate("/verify", { state: { email: res.data.email } });
     } catch (err) {
       const status = err.response?.status;
       if (status === 409) setError("این ایمیل قبلاً ثبت شده است.");
       else if (status === 400)
         setError("اطلاعات نامعتبر است. رمز عبور باید حداقل ۶ کاراکتر باشد.");
+      else if (status === 502)
+        setError(
+          "ارسال ایمیل با مشکل روبه‌رو شد. چند دقیقه بعد دوباره تلاش کنید.",
+        );
       else setError("مشکلی پیش آمد. دوباره تلاش کنید.");
     } finally {
       setLoading(false);
@@ -36,7 +39,7 @@ export default function Register() {
   return (
     <div className="auth-card">
       <h1>ساخت حساب کاربری</h1>
-      <p className="subtitle">در کمتر از یک دقیقه ثبت‌نام کنید.</p>
+      <p className="subtitle">کد تأیید به ایمیل شما ارسال می‌شود.</p>
 
       <form onSubmit={handleSubmit}>
         <label>نام</label>
@@ -46,11 +49,11 @@ export default function Register() {
           required
         />
 
-        <label>ایمیل</label>
+        <label>ایمیل (Gmail)</label>
         <input
           type="email"
           dir="ltr"
-          placeholder="you@example.com"
+          placeholder="you@gmail.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -72,7 +75,7 @@ export default function Register() {
           type="submit"
           disabled={loading}
         >
-          {loading ? "در حال ساخت حساب..." : "ثبت‌نام"}
+          {loading ? "در حال ارسال کد..." : "ثبت‌نام"}
         </button>
       </form>
 
