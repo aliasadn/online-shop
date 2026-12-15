@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import client from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
@@ -10,6 +10,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || "/";
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -18,7 +20,7 @@ export default function Login() {
     try {
       const res = await client.post("/auth/login", { email, password });
       login(res.data.token, res.data.user);
-      navigate("/");
+      navigate(from, { replace: true });
     } catch (err) {
       if (err.response?.data?.code === "EMAIL_NOT_VERIFIED") {
         try {

@@ -132,10 +132,9 @@ export default function Cart() {
               </div>
             )}
 
-            <button className="btn btn-primary btn-lg" disabled>
+            <Link to="/checkout" className="btn btn-primary btn-lg">
               ادامه و ثبت سفارش
-            </button>
-            <p className="hint">ثبت سفارش رو تو مرحله‌ی بعد فعال می‌کنیم.</p>
+            </Link>
             <p className="hint">
               قیمت نهایی هنگام ثبت سفارش دوباره از سرور بررسی می‌شود.
             </p>

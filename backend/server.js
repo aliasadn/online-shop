@@ -5,6 +5,7 @@ const db = require("./db");
 const categoryRoutes = require("./routes/categories");
 const productRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
+const orderRoutes = require("./routes/orders");
 
 const app = express();
 app.use(cors());
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.get("/", (req, res) => {
   res.send("Shop API is running");

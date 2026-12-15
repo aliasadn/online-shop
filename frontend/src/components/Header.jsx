@@ -25,6 +25,9 @@ export default function Header() {
 
           {user ? (
             <>
+              <Link to="/orders" className="btn btn-ghost">
+                سفارش‌های من
+              </Link>
               <span className="hello">سلام، {user.name}</span>
               <button className="btn btn-ghost" onClick={logout}>
                 خروج
