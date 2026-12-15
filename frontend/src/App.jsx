@@ -10,6 +10,10 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
+import AdminLayout from "./pages/admin/AdminLayout";
+import Dashboard from "./pages/admin/Dashboard";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminOrderDetail from "./pages/admin/AdminOrderDetail";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminProductForm from "./pages/admin/AdminProductForm";
 import { useAuth } from "./context/AuthContext";
@@ -87,30 +91,23 @@ export default function App() {
               </RequireAuth>
             }
           />
+
           <Route
-            path="/admin/products"
+            path="/admin"
             element={
               <RequireAdmin>
-                <AdminProducts />
+                <AdminLayout />
               </RequireAdmin>
             }
-          />
-          <Route
-            path="/admin/products/new"
-            element={
-              <RequireAdmin>
-                <AdminProductForm />
-              </RequireAdmin>
-            }
-          />
-          <Route
-            path="/admin/products/:id"
-            element={
-              <RequireAdmin>
-                <AdminProductForm />
-              </RequireAdmin>
-            }
-          />
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="orders/:id" element={<AdminOrderDetail />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="products/new" element={<AdminProductForm />} />
+            <Route path="products/:id" element={<AdminProductForm />} />
+          </Route>
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

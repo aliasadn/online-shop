@@ -7,6 +7,7 @@ const productRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
 const orderRoutes = require("./routes/orders");
 const paymentRoutes = require("./routes/payments");
+const adminRoutes = require("./routes/admin");
 const { expireOldOrders } = require("./utils/orders");
 
 const app = express();
@@ -18,6 +19,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/", (req, res) => {
   res.send("Shop API is running");
