@@ -1180,3 +1180,71 @@ p {
   border-color: var(--btn);
   color: #ffffff;
 }
+
+/* ---------- بنرهای نتیجه ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  border-radius: 20px;
+}
+
+.banner h2 {
+  font-size: 1.1rem;
+  margin-bottom: 2px;
+}
+
+.banner p {
+  color: inherit;
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+.banner-emoji {
+  font-size: 2.2rem;
+}
+
+.banner-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.banner-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.banner-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* ---------- بخش پرداخت ---------- */
+.pay-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.btn-outline-danger:hover {
+  background: var(--danger-soft);
+}
+
+.confirm-row {
+  display: flex;
+  gap: 8px;
+}
+
+.confirm-row .btn {
+  flex: 1;
+}

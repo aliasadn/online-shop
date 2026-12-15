@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../db");
 const { requireAuth } = require("../middleware/auth");
+const { cancelPendingOrder } = require("../utils/orders");
 
 const router = express.Router();
 router.use(requireAuth);
@@ -176,7 +177,7 @@ router.get("/:id", async (req, res) => {
     }
 
     const orderResult = await request.query(
-      `SELECT Id, TotalPrice, Status, FullName, Phone, Address, CreatedAt
+      `SELECT Id, TotalPrice, Status, FullName, Phone, Address, CreatedAt, PaidAt, PaymentRefId
        FROM Orders ${where}`,
     );
 
@@ -194,6 +195,27 @@ router.get("/:id", async (req, res) => {
       );
 
     res.json({ ...order, items: itemsResult.recordset });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// لغو سفارش (فقط سفارش‌های پرداخت‌نشده‌ی خود کاربر)
+router.post("/:id/cancel", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    const pool = await db.poolPromise;
+    const cancelled = await cancelPendingOrder(pool, id, req.userId);
+
+    if (!cancelled) {
+      return res.status(409).json({ message: "Order cannot be cancelled" });
+    }
+    res.json({ message: "Order cancelled" });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: "Server error" });

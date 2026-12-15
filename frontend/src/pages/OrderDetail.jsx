@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import client from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 import { formatPrice, formatNumber, formatDate } from "../utils/format";
@@ -7,11 +12,16 @@ import { formatPrice, formatNumber, formatDate } from "../utils/format";
 export default function OrderDetail() {
   const { id } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const justPlaced = location.state?.justPlaced;
+  const paymentResult = searchParams.get("payment");
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -21,6 +31,29 @@ export default function OrderDetail() {
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function handlePay() {
+    setActionError("");
+    setPaying(true);
+    try {
+      const res = await client.post("/payments/start", { orderId: order.Id });
+      window.location.href = res.data.url;
+    } catch {
+      setActionError("اتصال به درگاه پرداخت برقرار نشد. دوباره تلاش کنید.");
+      setPaying(false);
+    }
+  }
+
+  async function handleCancel() {
+    setActionError("");
+    try {
+      await client.post(`/orders/${order.Id}/cancel`);
+      setOrder({ ...order, Status: "cancelled" });
+      setConfirmCancel(false);
+    } catch {
+      setActionError("لغو سفارش انجام نشد. شاید قبلاً پرداخت یا لغو شده باشد.");
+    }
+  }
 
   if (loading) return <div className="skeleton-detail" />;
 
@@ -36,16 +69,48 @@ export default function OrderDetail() {
     );
   }
 
+  const isPending = order.Status === "pending";
+
   return (
     <>
-      {justPlaced && (
-        <div className="success-banner">
-          <div className="success-emoji">🎉</div>
+      {paymentResult === "success" && (
+        <div className="banner banner-ok">
+          <div className="banner-emoji">✅</div>
           <div>
-            <h2>سفارش شما با موفقیت ثبت شد</h2>
+            <h2>پرداخت با موفقیت انجام شد</h2>
+            <p>سفارش شما ثبت و پرداخت شد. به‌زودی آماده‌ی ارسال می‌شود.</p>
+          </div>
+        </div>
+      )}
+
+      {paymentResult === "failed" && (
+        <div className="banner banner-danger">
+          <div className="banner-emoji">❌</div>
+          <div>
+            <h2>پرداخت انجام نشد</h2>
+            <p>پرداخت ناموفق بود یا لغو شد. می‌توانید دوباره تلاش کنید.</p>
+          </div>
+        </div>
+      )}
+
+      {paymentResult === "expired" && (
+        <div className="banner banner-warn">
+          <div className="banner-emoji">⌛</div>
+          <div>
+            <h2>مهلت پرداخت این سفارش تمام شده است</h2>
+            <p>لطفاً سفارش جدیدی ثبت کنید.</p>
+          </div>
+        </div>
+      )}
+
+      {justPlaced && !paymentResult && (
+        <div className="banner banner-ok">
+          <div className="banner-emoji">🎉</div>
+          <div>
+            <h2>سفارش شما ثبت شد</h2>
             <p>
-              پرداخت آنلاین در مرحله‌ی بعد اضافه می‌شود. فعلاً سفارش در وضعیت
-              «در انتظار پرداخت» است.
+              برای نهایی شدن، پرداخت را انجام دهید. سفارش تا ۳۰ دقیقه برای شما
+              نگه داشته می‌شود.
             </p>
           </div>
         </div>
@@ -100,10 +165,58 @@ export default function OrderDetail() {
             <span>آدرس</span>
             <strong>{order.Address}</strong>
           </div>
+          {order.PaymentRefId && (
+            <div className="info-block">
+              <span>کد پیگیری پرداخت</span>
+              <strong dir="ltr">{order.PaymentRefId}</strong>
+            </div>
+          )}
           <div className="summary-row total">
             <span>مبلغ کل</span>
             <span>{formatPrice(order.TotalPrice)}</span>
           </div>
+
+          {isPending && (
+            <div className="pay-box">
+              <button
+                className="btn btn-primary btn-lg"
+                onClick={handlePay}
+                disabled={paying}
+              >
+                {paying ? "در حال انتقال به درگاه..." : "💳 پرداخت آنلاین"}
+              </button>
+
+              {confirmCancel ? (
+                <div className="confirm-row">
+                  <button
+                    className="btn btn-outline-danger"
+                    onClick={handleCancel}
+                  >
+                    بله، لغو شود
+                  </button>
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => setConfirmCancel(false)}
+                  >
+                    انصراف
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="btn btn-outline-danger"
+                  onClick={() => setConfirmCancel(true)}
+                >
+                  لغو سفارش
+                </button>
+              )}
+
+              {actionError && <div className="alert">{actionError}</div>}
+              <p className="hint">
+                سفارش تا ۳۰ دقیقه بعد از ثبت برای پرداخت نگه داشته می‌شود، بعد
+                خودکار لغو می‌شود.
+              </p>
+            </div>
+          )}
         </aside>
       </div>
     </>
