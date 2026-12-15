@@ -10,6 +10,8 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminProductForm from "./pages/admin/AdminProductForm";
 import { useAuth } from "./context/AuthContext";
 
 // صفحه‌هایی که فقط کاربر واردشده می‌بینه
@@ -19,6 +21,20 @@ function RequireAuth({ children }) {
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+  return children;
+}
+
+// صفحه‌هایی که فقط ادمین می‌بینه
+function RequireAdmin({ children }) {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+  if (user.role !== "admin") {
+    return <Navigate to="/" replace />;
   }
   return children;
 }
@@ -69,6 +85,30 @@ export default function App() {
               <RequireAuth>
                 <OrderDetail />
               </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <RequireAdmin>
+                <AdminProducts />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/products/new"
+            element={
+              <RequireAdmin>
+                <AdminProductForm />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/products/:id"
+            element={
+              <RequireAdmin>
+                <AdminProductForm />
+              </RequireAdmin>
             }
           />
           <Route path="*" element={<NotFound />} />

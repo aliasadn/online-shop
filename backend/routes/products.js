@@ -109,6 +109,51 @@ router.post("/lookup", async (req, res) => {
 
 // ---------- بخش ادمین ----------
 
+// لیست همه‌ی محصولات (حتی مخفی‌ها) برای پنل مدیریت
+router.get("/admin/list", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = await db.poolPromise;
+    const result = await pool.request().query(
+      `SELECT p.Id, p.CategoryId, p.Name, p.Description, p.Price, p.Stock,
+              p.ImageUrl, p.IsActive, c.Name AS CategoryName
+       FROM Products p
+       JOIN Categories c ON c.Id = p.CategoryId
+       ORDER BY p.Id DESC`,
+    );
+    res.json(result.recordset);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// یک محصول (حتی مخفی) برای فرم ویرایش
+router.get("/admin/:id", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const pool = await db.poolPromise;
+    const result = await pool
+      .request()
+      .input("id", db.sql.Int, id)
+      .query(
+        `SELECT Id, CategoryId, Name, Description, Price, Stock, ImageUrl, IsActive
+         FROM Products WHERE Id = @id`,
+      );
+
+    if (result.recordset.length === 0) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.json(result.recordset[0]);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // ساخت محصول
 router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {

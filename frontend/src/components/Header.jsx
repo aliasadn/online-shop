@@ -25,6 +25,11 @@ export default function Header() {
 
           {user ? (
             <>
+              {user.role === "admin" && (
+                <Link to="/admin/products" className="btn btn-ghost">
+                  مدیریت
+                </Link>
+              )}
               <Link to="/orders" className="btn btn-ghost">
                 سفارش‌های من
               </Link>
