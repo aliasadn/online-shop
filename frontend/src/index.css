@@ -656,3 +656,306 @@ p {
   font-weight: 500;
   cursor: pointer;
 }
+
+/* ---------- آیکن سبد در هدر ---------- */
+.cart-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 1.25rem;
+  transition: background 0.2s;
+}
+
+.cart-link:hover {
+  background: var(--primary-soft);
+}
+
+.cart-badge {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ---------- کارت محصول (ساختار جدید) ---------- */
+.product-link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.price-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-add {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.1s;
+}
+
+.btn-add:hover:not(:disabled) {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-add:active {
+  transform: scale(0.92);
+}
+
+.btn-add.added {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- انتخاب تعداد ---------- */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 38px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper span {
+  min-width: 34px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.buy-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.buy-row .btn-lg {
+  flex: 1;
+  width: auto;
+}
+
+.cart-hint {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.cart-hint:hover {
+  text-decoration: underline;
+}
+
+/* ---------- صفحه‌ی سبد خرید ---------- */
+.page-title {
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cart-thumb {
+  width: 84px;
+  height: 84px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cart-thumb .thumb-emoji {
+  font-size: 2.2rem;
+}
+
+.cart-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cart-name {
+  font-weight: 500;
+}
+
+.cart-name:hover {
+  color: var(--primary);
+}
+
+.cart-unit {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cart-line {
+  min-width: 130px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--danger-soft);
+}
+
+.danger-link {
+  align-self: flex-start;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+.summary {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.summary h2 {
+  font-size: 1.1rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.summary-row.total {
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.summary a {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.alert-warn {
+  padding: 11px 16px;
+  margin: 8px 0;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 860px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    position: static;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+  }
+
+  .cart-line {
+    min-width: 0;
+    margin-right: auto;
+  }
+}

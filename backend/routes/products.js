@@ -70,6 +70,43 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// اطلاعات چند محصول با هم (برای به‌روزرسانی سبد خرید)
+router.post("/lookup", async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body.ids)
+      ? [
+          ...new Set(
+            req.body.ids
+              .map(Number)
+              .filter((n) => Number.isInteger(n) && n > 0),
+          ),
+        ].slice(0, 50)
+      : [];
+
+    if (ids.length === 0) {
+      return res.json([]);
+    }
+
+    const request = (await db.poolPromise).request();
+    const params = ids.map((id, i) => {
+      request.input(`id${i}`, db.sql.Int, id);
+      return `@id${i}`;
+    });
+
+    const result = await request.query(
+      `SELECT p.Id, p.Name, p.Price, p.Stock, p.ImageUrl,
+              c.Slug AS CategorySlug
+       FROM Products p
+       JOIN Categories c ON c.Id = p.CategoryId
+       WHERE p.IsActive = 1 AND p.Id IN (${params.join(",")})`,
+    );
+    res.json(result.recordset);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // ---------- بخش ادمین ----------
 
 // ساخت محصول
@@ -78,11 +115,9 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const { categoryId, name, description, price, stock, imageUrl } = req.body;
 
     if (!categoryId || !name || !Number.isInteger(price) || price < 0) {
-      return res
-        .status(400)
-        .json({
-          message: "categoryId, name and a valid integer price are required",
-        });
+      return res.status(400).json({
+        message: "categoryId, name and a valid integer price are required",
+      });
     }
     if (stock !== undefined && (!Number.isInteger(stock) || stock < 0)) {
       return res

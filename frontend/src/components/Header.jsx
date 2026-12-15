@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
+import { formatNumber } from "../utils/format";
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const { totalCount } = useCart();
 
   return (
     <header className="header">
@@ -13,6 +16,13 @@ export default function Header() {
         </Link>
 
         <nav className="nav">
+          <Link to="/cart" className="cart-link" aria-label="سبد خرید">
+            🛒
+            {totalCount > 0 && (
+              <span className="cart-badge">{formatNumber(totalCount)}</span>
+            )}
+          </Link>
+
           {user ? (
             <>
               <span className="hello">سلام، {user.name}</span>
